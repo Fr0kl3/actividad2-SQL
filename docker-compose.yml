@@ -1,0 +1,36 @@
+---
+services:
+  postgres:
+    image: postgres:15
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_HOST_AUTH_METHOD: trust    # ❌ INSEGURO
+      POSTGRES_DB: postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 3s
+      retries: 10
+
+  mysql:
+    image: mysql:8
+    ports: ["3306:3306"]
+    environment:
+      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"   # ❌ INSEGURO
+      MYSQL_DATABASE: tienda
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 3s
+      retries: 10
+
+  app:
+    build: ./app
+    volumes: ["./app:/app"]
+    working_dir: /app
+    stdin_open: true
+    tty: true
+    command: ["python", "vulnerable.py"]
+    depends_on:
+      postgres: {condition: service_healthy}
+      mysql: {condition: service_started}

@@ -1,0 +1,2 @@
+CREATE USER 'app'@'%' IDENTIFIED BY 'Fuerte#2025';
+GRANT SELECT,INSERT,UPDATE,DELETE ON tienda.* TO 'app'@'%';
