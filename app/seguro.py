@@ -1,11 +1,25 @@
-import psycopg2, pymysql, os
+import os, re, psycopg2, pymysql
+
 pg = psycopg2.connect(host="postgres", dbname="postgres",
-                      user=os.getenv("PG_APP_USER","appuser"),
-                      password=os.getenv("PG_APP_PASS","Fuerte#2025"))
-my = pymysql.connect(host="mysql", user=os.getenv("MY_APP_USER","app"),
-                     password=os.getenv("MY_APP_PASS","Fuerte#2025"),
-                     database="tienda", autocommit=True)
-nombre = input("Nombre a buscar: ")
-cur = pg.cursor()
-cur.execute("SELECT id,nombre FROM usuarios WHERE nombre=%s", (nombre,))  # ✅ Parametrizado
-print(cur.fetchall())
+    user=os.environ.get("PG_APP_USER"), password=os.environ.get("PG_APP_PASS"))
+pg.autocommit = True
+my = pymysql.connect(host="mysql", user=os.environ.get("MY_APP_USER"),
+    password=os.environ.get("MY_APP_PASS"), database="tienda", autocommit=True)
+
+nombre = input("Nombre a buscar: ").strip()
+if not re.fullmatch(r"[\w .'-]{1,50}", nombre):
+    raise SystemExit("Entrada no válida")
+
+with pg.cursor() as c:
+    c.execute("SELECT id,nombre FROM usuarios WHERE nombre=%s", (nombre,))
+    print("PG:", c.fetchall())
+    c.execute("INSERT INTO usuarios(nombre,email) VALUES (%s,%s)",
+              (nombre, f"{nombre}@example.com"))
+
+with my.cursor() as c:
+    c.execute("SELECT id,nombre FROM usuarios WHERE nombre=%s", (nombre,))
+    print("MY:", c.fetchall())
+    c.execute("INSERT INTO usuarios(nombre,email) VALUES (%s,%s)",
+              (nombre, f"{nombre}@example.com"))
+
+# ✅ Parametrizado

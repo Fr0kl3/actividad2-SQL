@@ -1,0 +1,10 @@
+#!/bin/bash
+set -e
+psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB" \
+  -v appuser="$PG_APP_USER" -v apppass="$PG_APP_PASS" <<'EOSQL'
+CREATE ROLE :"appuser" LOGIN PASSWORD :'apppass'
+  NOSUPERUSER NOCREATEDB NOCREATEROLE;
+REVOKE ALL ON DATABASE postgres FROM PUBLIC;
+GRANT CONNECT ON DATABASE postgres TO :"appuser";
+GRANT USAGE ON SCHEMA public TO :"appuser";
+EOSQL
