@@ -1,11 +1,24 @@
 ---
 services:
   postgres:
-    image: postgres:15
+    build:
+      context: .
+      dockerfile: Dockerfile.pg
+    command: >
+      postgres
+      -c ssl=on
+      -c ssl_cert_file=/certs/pg.crt
+      -c ssl_key_file=/certs/pg.key
+      -c ssl_ca_file=/certs/ca.crt
+      -c shared_preload_libraries=pgaudit
+      -c pgaudit.log=read,write,ddl
+      -c log_connections=on
+      -c log_disconnections=on
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./init_postgres.sh:/docker-entrypoint-initdb.d/10-init.sh:ro
       - ./init_postgres.sql:/docker-entrypoint-initdb.d/20-init.sql:ro
+      - ./certs:/certs:ro
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -14,6 +27,7 @@ services:
       PG_APP_PASS: ${PG_APP_PASS}
       MY_APP_USER: ${MY_APP_USER}
       MY_APP_PASS: ${MY_APP_PASS}
+      EMAIL_ENC_KEY: ${EMAIL_ENC_KEY}
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres"]
       interval: 3s
@@ -21,8 +35,15 @@ services:
 
   mysql:
     image: mysql:8
+    command: >
+      --ssl-ca=/certs/ca.crt
+      --ssl-cert=/certs/my.crt
+      --ssl-key=/certs/my.key
+      --require_secure_transport=ON
     volumes:
       - mydata:/var/lib/mysql
+      - ./certs:/certs:ro
+      - ./mysql/conf.d:/etc/mysql/conf.d:ro
       - ./init_mysql.sql:/docker-entrypoint-initdb.d/10-init.sql:ro
     environment:
       MYSQL_DATABASE: tienda
@@ -36,7 +57,9 @@ services:
 
   app:
     build: ./app
-    volumes: ["./app:/app"]
+    volumes:
+      - ./app:/app
+      - ./certs:/certs:ro
     working_dir: /app
     stdin_open: true
     tty: true
@@ -53,6 +76,7 @@ services:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_USER: ${MY_APP_USER}
       MYSQL_PASSWORD: ${MY_APP_PASS}
+      EMAIL_ENC_KEY: ${EMAIL_ENC_KEY}
 volumes:
   pgdata:
   mydata:

